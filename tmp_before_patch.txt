@@ -1,0 +1,139 @@
+﻿'use client';
+
+import { useEffect, useState } from 'react';
+import Table from '@core/components/table';
+import TableFooter from '@core/components/table/footer';
+import TablePagination from '@core/components/table/pagination';
+import { useTanStackTable } from '@core/components/table/custom/use-TanStack-Table';
+
+import { basicEntryColumns } from '@/app/entries/dashboard/tableEntry/column';
+import Filters from '@/app/entries/dashboard/tableEntry/filters';
+
+import { EntryService, type Entry } from '@/services/entryService';
+import Link from 'next/link';
+import { Button, Title } from 'rizzui';
+import { PiPlusBold, PiPrinterDuotone } from 'react-icons/pi'; // ðŸ‘ˆ importar icono
+
+export default function EntriesPage() {
+  const [err, setErr] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [printing, setPrinting] = useState(false); // ðŸ‘ˆ estado opcional mientras genera PDF
+
+  const { table, setData } = useTanStackTable<Entry>({
+    tableData: [],
+    columnConfig: basicEntryColumns,
+    options: {
+      autoResetPageIndex: false,
+      initialState: {
+        pagination: { pageIndex: 0, pageSize: 10 },
+        columnVisibility: { branch: false, branch_type_id: false, branch_id: false },
+      },
+      enableColumnResizing: false,
+      globalFilterFn: (row, _columnId, filterValue) => {
+        const term = String(filterValue ?? '').toLowerCase();
+        if (!term) return true;
+        const doc = (row.original.reference_document || '').toLowerCase();
+        const sede = (row.original.branch?.branch_name || '').toLowerCase();
+        return doc.includes(term) || sede.includes(term);
+      },
+      meta: {
+        handleCancelRow: async (row: Entry) => {
+          try {
+            await EntryService.cancel(row.entry_id);
+            setData(prev =>
+              prev.map(x => (x.entry_id === row.entry_id ? { ...x, status: 0 as 0 } : x))
+            );
+          } catch (e: any) {
+            alert(e?.message || 'No se pudo anular la entrada.');
+          }
+        },
+      },
+    },
+  });
+
+  // Carga inicial
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        setLoading(true);
+        setErr(null);
+        const list = await EntryService.list();
+        if (!mounted) return;
+        setData(list);
+      } catch (e: any) {
+        if (!mounted) return;
+        setErr(e?.message || 'Error cargando entradas');
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [setData]);
+
+  // ðŸ‘‡ handler para imprimir
+  const handlePrint = async () => {
+    try {
+      setPrinting(true);
+      const mod = await import('@/pdf/generatePdf/entriesReports'); // tu ruta
+      await mod.generateEntriesPdf(table);
+    } catch (e: any) {
+      console.error(e);
+      alert(e?.message || 'No se pudo generar el PDF.');
+    } finally {
+      setPrinting(false);
+    }
+  };
+
+  if (loading) return <div className="p-6">Cargando entradasâ€¦</div>;
+  if (err) return <div className="p-6">Error: {err}</div>;
+
+  // filas visibles (para deshabilitar botÃ³n si no hay nada que exportar)
+  const visibleCount = table.getFilteredRowModel().rows.length;
+
+  return (
+    <section className="p-6">
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <Title as="h1" className="text-2xl font-semibold">
+          GestiÃ³n de Entradas
+        </Title>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            onClick={handlePrint}
+            disabled={printing || visibleCount === 0}
+            title={visibleCount === 0 ? 'No hay filas para exportar' : 'Imprimir / Exportar PDF'}
+          >
+            <PiPrinterDuotone className="me-2 size-[18px]" />
+            {printing ? 'Generandoâ€¦' : 'Imprimir reporte'}
+          </Button>
+
+          <Link href="/entries/dashboard/createEntry" className="inline-flex">
+            <Button>
+              <PiPlusBold className="me-2 size-[18px]" /> Nueva Entrada
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-4">
+        <Filters table={table} />
+
+        <Table
+          table={table}
+          variant="modern"
+          classNames={{
+            container: 'border border-muted rounded-md',
+            rowClassName: 'last:border-0',
+          }}
+        />
+        <TableFooter table={table} />
+        <TablePagination table={table} className="py-4" />
+      </div>
+    </section>
+  );
+}
+

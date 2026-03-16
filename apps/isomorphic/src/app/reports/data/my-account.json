@@ -1,0 +1,17 @@
+{
+  "user": {
+    "name": "Michael Anderson",
+    "handle": "@michaelanderson",
+    "avatar": "https://isomorphic-furyroad.s3.amazonaws.com/public/avatars/avatar-02.webp"
+  },
+  "role": "Encargado",
+  "warehouse": {
+    "name": "Bodega Central",
+    "municipality": "Medellín",
+    "branch_type": "Central"
+  },
+  "representative": {
+    "name": "Carlos Pérez",
+    "phone": "+57 300 123 4567"
+  }
+}

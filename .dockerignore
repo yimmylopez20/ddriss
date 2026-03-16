@@ -1,0 +1,61 @@
+.next
+node_modules
+dist
+.turbo
+.turbo
+.DS_Store
+.git
+tmp
+.log
+/node_modules
+.next
+.turbo
+apps/isomorphic/.env.local
+env.local// # Dependencias
+node_modules
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+pnpm-debug.log
+
+// Archivos de entorno (no deben incluirse en la imagen)
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+
+// # Directorios de compilación y salida
+.next
+out
+dist
+
+// # Archivos del sistema
+.DS_Store
+Thumbs.db
+
+// # Archivos de control de versiones
+.git
+.gitignore
+.gitattributes
+
+// # Archivos de IDEs / editores
+.vscode
+.idea
+.swp
+
+// # Cachés
+.cache
+.next/cache
+.log
+
+// # Docker
+Dockerfile
+docker-compose.yml
+
+// # Tests
+coverage
+__tests__
+jest.config.js
+.spec.js
+.test.js
