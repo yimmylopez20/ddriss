@@ -4,7 +4,7 @@
   "description": "A nextjs template to build dashboard",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "lint": "next lint",
     "build": "next build",
     "type:check": "tsc --noEmit",
